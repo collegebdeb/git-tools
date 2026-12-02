@@ -4,10 +4,11 @@ import fs from 'fs';
 import prompts from 'prompts';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { execSync } from 'child_process';
+import { execSync, execFileSync } from 'child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const templateDir = path.join(__dirname, 'template');
+const mergeToolsDir = path.join(__dirname, '.mergetools');
 
 // Checking if the current directory is a Git repository
 function isGitRepository() {
@@ -40,76 +41,120 @@ const { templates } = await prompts({
   ],
 });
 
-if (!templates || templates.length === 0) {
+const { merge_tools } = await prompts({
+  type: 'multiselect',
+  name: 'merge_tools',
+  message: 'Select the merge tools to install :',
+  hint: 'Space to select, Enter to confirm',
+  instructions: false,
+  choices: [
+    { title: 'Merge tool for tox files (TouchDesigner ^2025)', value: 'tox', selected: true },
+    { title: 'Diff tool for uasset files (Unreal Engine ^5.0)', value: 'uasset', selected: true },
+  ],
+});
+
+const noTemplatesSelected = !templates || templates.length === 0;
+const noMergeToolsSelected = !merge_tools || merge_tools.length === 0;
+
+// If no features are selected, exit the script
+if (noTemplatesSelected && noMergeToolsSelected) {
   console.log('\n❌ Cancelled.');
   process.exit(1);
 }
 
-// Installing Husky in the users project
-console.log('\n Installing dependencies...');
-try {
-  execSync('npm install --save-dev husky');
-  execSync('npx husky init');
-} catch (error) {
-  console.error('❌ Error installing dependencies:', error);
-  process.exit(1);
-}
-
-// Adding the selected features to the .husky directory
-console.log('\n Adding the selected features to your project...');
-let preCommitContent = '';
-
-if (templates.includes('check-locks')) {
-  const gitAttributesPath = '.gitattributes';
+if (!noTemplatesSelected) {
+  // Installing Husky in the users project
+  console.log('\n Installing dependencies...');
   try {
-    if (!fs.existsSync(gitAttributesPath)) {
-      console.log('\n Creating .gitattributes file...');
-      fs.writeFileSync(gitAttributesPath, '');
+    execSync('npm install --save-dev husky');
+    execSync('npx husky init');
+  } catch (error) {
+    console.error('❌ Error installing dependencies:', error);
+    process.exit(1);
+  }
+
+  // Adding the selected features to the .husky directory
+  console.log('\n Adding the selected features to your project...');
+  let preCommitContent = '';
+
+  if (templates.includes('check-locks')) {
+    const gitAttributesPath = '.gitattributes';
+    try {
+      if (!fs.existsSync(gitAttributesPath)) {
+        console.log('\n Creating .gitattributes file...');
+        fs.writeFileSync(gitAttributesPath, '');
+      }
+    } catch (error) {
+      console.error('❌ Error creating .gitattributes file:', error);
+      process.exit(1);
     }
-  } catch (error) {
-    console.error('❌ Error creating .gitattributes file:', error);
-    process.exit(1);
   }
-}
 
-templates.forEach((template) => {
-  const sourcePath = path.join(templateDir, `${template}.js`);
-  const destPath = `.husky/${template}.js`;
+  templates.forEach((template) => {
+    const sourcePath = path.join(templateDir, `${template}.js`);
+    const destPath = `.husky/${template}.js`;
 
+    try {
+      fs.copyFileSync(sourcePath, destPath);
+      preCommitContent += `node ${destPath}\n`;
+    } catch (error) {
+      console.error(`❌ Error copying ${sourcePath} to ${destPath}:`, error);
+      process.exit(1);
+    }
+  });
+
+  // Adding the pre-commit hook to the .husky/pre-commit file
   try {
-    fs.copyFileSync(sourcePath, destPath);
-    preCommitContent += `node ${destPath}\n`;
+    const preCommitPath = '.husky/pre-commit';
+    fs.writeFileSync(preCommitPath, preCommitContent, { mode: 0o755 });
   } catch (error) {
-    console.error(`❌ Error copying ${sourcePath} to ${destPath}:`, error);
+    console.error('❌ Error writing pre-commit hook:', error);
     process.exit(1);
   }
-});
 
-// Adding the pre-commit hook to the .husky/pre-commit file
-try {
-  const preCommitPath = '.husky/pre-commit';
-  fs.writeFileSync(preCommitPath, preCommitContent, { mode: 0o755 });
-} catch (error) {
-  console.error('❌ Error writing pre-commit hook:', error);
-  process.exit(1);
-}
-
-// Adds node_modules/ to .gitignore if not already present
-try {
-  const gitignorePath = '.gitignore';
-  if (!fs.existsSync(gitignorePath)) {
-    console.log('\n Adding .gitignore file...');
-    fs.writeFileSync(gitignorePath, 'node_modules/');
-  } else {
-    const gitignoreContent = fs.readFileSync(gitignorePath, 'utf8');
-    if (!gitignoreContent.includes('node_modules/') && !gitignoreContent.includes('node_modules')) {
-      console.log('\n Updating .gitignore file...');
-      fs.appendFileSync(gitignorePath, '\nnode_modules/\n');
+  // Adds node_modules/ to .gitignore if not already present
+  try {
+    const gitignorePath = '.gitignore';
+    if (!fs.existsSync(gitignorePath)) {
+      console.log('\n Adding .gitignore file...');
+      fs.writeFileSync(gitignorePath, 'node_modules/');
     } else {
-      console.log('\n .gitignore file is already up to date.');
+      const gitignoreContent = fs.readFileSync(gitignorePath, 'utf8');
+      if (!gitignoreContent.includes('node_modules/') && !gitignoreContent.includes('node_modules')) {
+        console.log('\n Updating .gitignore file...');
+        fs.appendFileSync(gitignorePath, '\nnode_modules/\n');
+      } else {
+        console.log('\n .gitignore file is already up to date.');
+      }
     }
+  } catch (error) {
+    console.error('❌ Error updating .gitignore:', error);
+    process.exit(1);
   }
-} catch (error) {
-  console.error('❌ Error updating .gitignore:', error);
-  process.exit(1);
+}
+
+if (!noMergeToolsSelected) {
+  console.log('\n Setting up merge tools...');
+  try {
+    // Prevents .orig from being created when using the merge tool
+    execSync('git config mergetool.keepBackup false');
+
+    merge_tools.forEach((tool) => {
+      // Copy the merge tool files to the .mergetools directory
+      const sourcePath = path.join(mergeToolsDir, tool);
+      const destPath = `.mergetools/${tool}`;
+      fs.cpSync(sourcePath, destPath, { recursive: true });
+
+      // Configure Git to use the merge tool
+      execSync(`git config --local merge.tool ${tool}diff`);
+      execFileSync('git', [
+        'config',
+        `mergetool.${tool}diff.cmd`,
+        `python "${destPath}/launcher.py" "$LOCAL" "$REMOTE" "$MERGED"`,
+      ]);
+    });
+  } catch (error) {
+    console.error('❌ Error setting up merge tools:', error);
+    process.exit(1);
+  }
 }
