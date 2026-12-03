@@ -4,7 +4,8 @@ import fs from 'fs';
 import prompts from 'prompts';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { execSync, execFileSync } from 'child_process';
+import { execSync } from 'child_process';
+import installMergeTool from './.mergetools/installer.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const templateDir = path.join(__dirname, 'template');
@@ -139,6 +140,9 @@ if (!noMergeToolsSelected) {
     // Prevents .orig from being created when using the merge tool
     execSync('git config mergetool.keepBackup false');
 
+    const installerpath = path.join(mergeToolsDir, `installer.js`);
+    fs.copyFileSync(installerpath, '.mergetools/installer.js');
+
     merge_tools.forEach((tool) => {
       // Copy the merge tool files to the .mergetools directory
       const sourcePath = path.join(mergeToolsDir, tool);
@@ -146,12 +150,17 @@ if (!noMergeToolsSelected) {
       fs.cpSync(sourcePath, destPath, { recursive: true });
 
       // Configure Git to use the merge tool
-      execSync(`git config --local merge.tool ${tool}diff`);
-      execFileSync('git', [
-        'config',
-        `mergetool.${tool}diff.cmd`,
-        `python "${destPath}/launcher.py" "$LOCAL" "$REMOTE" "$MERGED"`,
-      ]);
+      installMergeTool(tool, destPath);
+
+      const packageJsonPath = 'package.json';
+      if (fs.existsSync(packageJsonPath)) {
+        const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
+        if (!packageJson.scripts) {
+          packageJson.scripts = {};
+        }
+        packageJson.scripts[`${tool}diff`] = `node .mergetools/installer.js --flag=${tool}`;
+        fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
+      }
     });
   } catch (error) {
     console.error('❌ Error setting up merge tools:', error);
