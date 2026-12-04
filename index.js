@@ -140,7 +140,9 @@ if (!noMergeToolsSelected) {
     // Prevents .orig from being created when using the merge tool
     execSync('git config mergetool.keepBackup false');
 
+    // Copy the merge tool installer to the .mergetools directory
     const installerpath = path.join(mergeToolsDir, `installer.js`);
+    fs.mkdirSync('.mergetools', { recursive: true });
     fs.copyFileSync(installerpath, '.mergetools/installer.js');
 
     merge_tools.forEach((tool) => {
@@ -150,17 +152,27 @@ if (!noMergeToolsSelected) {
       fs.cpSync(sourcePath, destPath, { recursive: true });
 
       // Configure Git to use the merge tool
-      installMergeTool(tool, destPath);
+      installMergeTool(tool);
 
       const packageJsonPath = 'package.json';
-      if (fs.existsSync(packageJsonPath)) {
-        const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
-        if (!packageJson.scripts) {
-          packageJson.scripts = {};
-        }
-        packageJson.scripts[`${tool}diff`] = `node .mergetools/installer.js --flag=${tool}`;
-        fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
+      if (!fs.existsSync(packageJsonPath)) {
+        // Create a new package.json file if it doesn't exist
+        fs.writeFileSync(packageJsonPath, JSON.stringify({}, null, 2));
       }
+
+      // Adds a scripts attribute if it doesn't have one
+      const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
+      if (!packageJson.scripts) {
+        packageJson.scripts = {};
+      }
+
+      if (!packageJson.type || packageJson.type !== 'module') {
+        packageJson.type = 'module';
+      }
+
+      // Add a script to package.json to register the merge tool
+      packageJson.scripts[`${tool}diff`] = `node .mergetools/installer.js --flag=${tool}`;
+      fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
     });
   } catch (error) {
     console.error('❌ Error setting up merge tools:', error);
