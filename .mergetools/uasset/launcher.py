@@ -115,9 +115,6 @@ def find_file_in_repo(ext: str):
         print(f"Error finding Git root: {e}")
         return
 
-# Get the installed Unreal Engine versions
-installed_engines = get_installed_ue_versions()
-
 # Get the path of the .uproject file in the repository
 script_dir = Path(__file__).parent
 uproject_path = os.path.join(script_dir, "My_Project.uproject")
