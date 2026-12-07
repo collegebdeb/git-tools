@@ -22,7 +22,7 @@ L'outil de fusion pour les fichiers **".tox"** et l'outil de différence pour le
 
 Les outils sont configurés localement sur le dépôt git. Si un projet utilisant ces outils est cloné, les outils doivent être réinitialisés. Les outils pour les fichiers volumineux et les fichiers verrouillés peuvent être réinitialisés en utilisant la commande `npm install` _(la même commande que pour Husky)_. L'outil de fusion et l'outil de différence peuvent être réinitialisés en utilisant les commandes `npm run toxdiff` et `npm run uassetdiff` respectivement.
 
-**Remarque** : Depuis la version 12 de npm, vous devez explicitement autoriser npm à télécharger les packages à partir de GitHub. Cela peut être fait en ajoutant le flag `--allow-git=all` à la commande npx dans votre terminal ou en ajoutant un fichier **".npmrc"** à la racine de votre projet.
+> **Note** : Depuis la version 12 de npm, vous devez explicitement autoriser npm à télécharger les packages à partir de GitHub. Cela peut être fait en ajoutant le flag `--allow-git=all` à la commande npx dans votre terminal ou en ajoutant un fichier **".npmrc"** à la racine de votre projet.
 
 **.npmrc**
 
