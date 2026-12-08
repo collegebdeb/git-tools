@@ -53,6 +53,7 @@ allow-git=all
 - Un script Python qui lance un projet TouchDesigner contenant 2 volets, chacun contenant respectivement la version actuelle et la version distante du fichier.
 - Avec cet outil, il est possible de faire des modifications aux opérateurs avant d'en choisir un. Les deux fichiers peuvent être sélectionnés et modifiés.
 - Lors d'un enregistrement, une fenêtre demandera à l'utilisateur de sélectionner la version à conserver.
+- Si l'opérateur contient un lien relatif vers un fichier externe (image, son, texte, etc), le champ de texte "Set Root Folder" en bas du volet de gauche peut être utilisé pour identifier la racine de laquelle le lien devrait être observé. 
 
 ## Prérequis
 

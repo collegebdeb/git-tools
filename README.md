@@ -53,6 +53,7 @@ allow-git=all
 - A Python script that launches a TouchDesigner project containing 2 panes, each containing the current version and incoming version of the file respectively.
 - Using this tool, it is possible to make changes to the operators before choosing one. Both files can be selected and edited.
 - Saving will prompt the user to select the version to keep.
+- If the operator contains a relative link to an external file (image, sound, text, etc), the text field "Set Root Folder" at the bottom of the left pane can be used to set the root from which the relative paths should be checked.
 
 ## Requirements
 
