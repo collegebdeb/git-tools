@@ -24,8 +24,22 @@ function isGitRepository() {
   }
 }
 
+function isPythonInstalled() {
+  try {
+    execSync('python --version', { stdio: 'ignore' });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
 if (!isGitRepository()) {
   console.log('❌ This is not a Git repository. Please run this script in the root of a Git repository.');
+  process.exit(1);
+}
+
+function cancelled() {
+  console.log('\n❌ Cancelled.');
   process.exit(1);
 }
 
@@ -42,6 +56,8 @@ const { templates } = await prompts({
   ],
 });
 
+if (templates == undefined) cancelled();
+
 const { merge_tools } = await prompts({
   type: 'multiselect',
   name: 'merge_tools',
@@ -54,16 +70,9 @@ const { merge_tools } = await prompts({
   ],
 });
 
-const noTemplatesSelected = !templates || templates.length === 0;
-const noMergeToolsSelected = !merge_tools || merge_tools.length === 0;
+if (merge_tools == undefined) cancelled();
 
-// If no features are selected, exit the script
-if (noTemplatesSelected && noMergeToolsSelected) {
-  console.log('\n❌ Cancelled.');
-  process.exit(1);
-}
-
-if (!noTemplatesSelected) {
+if (!templates.length === 0) {
   // Installing Husky in the users project
   console.log('\n Installing dependencies...');
   try {
@@ -134,8 +143,14 @@ if (!noTemplatesSelected) {
   }
 }
 
-if (!noMergeToolsSelected) {
+if (!merge_tools.length === 0) {
   console.log('\n Setting up merge tools...');
+
+  if (!isPythonInstalled()) {
+    console.error('❌ Python is not installed. Please install Python to use the merge tools.');
+    process.exit(1);
+  }
+
   try {
     // Prevents .orig from being created when using the merge tool
     execSync('git config mergetool.keepBackup false');
