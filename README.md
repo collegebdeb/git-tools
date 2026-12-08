@@ -16,6 +16,12 @@ This collection includes :
 
 The tools can be downloaded from this repository using **npx**. You can use the command `npx github:collegebdeb/git-tools` to select the tools to install. All the tools will be selected by default.
 
+**Terminal**
+
+```
+npx github:collegebdeb/git-tools
+```
+
 The tools for large files and locked files are `pre-commit` scripts that run using **[Husky](https://typicode.github.io/husky/)**. If one or many of theses scripts are selected, **Husky** will automatically be added to the project. If the project is not already using **node_modules**, `node_modules/` will automatically be added to the project's `.gitignore` file.
 
 The merge tool for **".tox"** files and the diff tool for **".uasset"** files are automatically setup upon install to be opened when the command `git mergetool` is launched during a merge conflict.

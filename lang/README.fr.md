@@ -16,6 +16,12 @@ Cette collection comprend :
 
 Les outils peuvent être téléchargés depuis ce dépôt en utilisant **npx**. Vous pouvez utiliser la commande `npx github:collegebdeb/git-tools` pour sélectionner les outils à installer. Par défaut, yous les outils seront sélectionnés.
 
+**Terminal**
+
+```
+npx github:collegebdeb/git-tools
+```
+
 Les outils pour les fichiers volumineux et les fichiers verrouillés sont des scripts `pre-commit` qui s'exécutent en utilisant **[Husky](https://typicode.github.io/husky/)**. Si un ou plusieurs de ces scripts sont sélectionnés, **Husky** sera automatiquement ajouté au projet. Si le projet n'utilise pas déjà **node_modules**, `node_modules/` sera automatiquement ajouté au fichier `.gitignore` du projet.
 
 L'outil de fusion pour les fichiers **".tox"** et l'outil de différence pour les fichiers **".uasset"** sont automatiquement configurés lors de l'installation pour s'ouvrir lorsque la commande `git mergetool` est lancée pendant un conflit.
@@ -53,7 +59,7 @@ allow-git=all
 - Un script Python qui lance un projet TouchDesigner contenant 2 volets, chacun contenant respectivement la version actuelle et la version distante du fichier.
 - Avec cet outil, il est possible de faire des modifications aux opérateurs avant d'en choisir un. Les deux fichiers peuvent être sélectionnés et modifiés.
 - Lors d'un enregistrement, une fenêtre demandera à l'utilisateur de sélectionner la version à conserver.
-- Si l'opérateur contient un lien relatif vers un fichier externe (image, son, texte, etc), le champ de texte "Set Root Folder" en bas du volet de gauche peut être utilisé pour identifier la racine de laquelle le lien devrait être observé. 
+- Si l'opérateur contient un lien relatif vers un fichier externe (image, son, texte, etc), le champ de texte "Set Root Folder" en bas du volet de gauche peut être utilisé pour identifier la racine de laquelle le lien devrait être observé.
 
 ## Prérequis
 
