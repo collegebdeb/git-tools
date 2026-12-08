@@ -72,7 +72,7 @@ const { merge_tools } = await prompts({
 
 if (merge_tools == undefined) cancelled();
 
-if (!templates.length === 0) {
+if (!templates.length !== 0) {
   // Installing Husky in the users project
   console.log('\n Installing dependencies...');
   try {
@@ -143,7 +143,7 @@ if (!templates.length === 0) {
   }
 }
 
-if (!merge_tools.length === 0) {
+if (!merge_tools.length !== 0) {
   console.log('\n Setting up merge tools...');
 
   if (!isPythonInstalled()) {
@@ -186,7 +186,20 @@ if (!merge_tools.length === 0) {
       }
 
       // Add a script to package.json to register the merge tool
-      packageJson.scripts[`${tool}diff`] = `node .mergetools/installer.js --flag=${tool}`;
+      const command = `node .mergetools/installer.js --flag=${tool}`;
+      packageJson.scripts[`${tool}diff`] = command;
+
+      // Add a prepare script to package.json
+      if (!packageJson.scripts['prepare']) {
+        packageJson.scripts['prepare'] = '';
+      }
+
+      if (packageJson.scripts['prepare'] === '') {
+        packageJson.scripts['prepare'] = command;
+      } else {
+        packageJson.scripts['prepare'] += ` && ${command}`;
+      }
+
       fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
     });
   } catch (error) {

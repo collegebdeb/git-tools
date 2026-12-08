@@ -26,7 +26,7 @@ The tools for large files and locked files are `pre-commit` scripts that run usi
 
 The merge tool for **".tox"** files and the diff tool for **".uasset"** files are automatically setup upon install to be opened when the command `git mergetool` is launched during a merge conflict.
 
-The tools are being setup locally on the git repository. If a project using these tools is cloned, the tools need to be re-initialized. The tools for large files and locked files can be re-initialized using the command `npm install` _(the same command than for Husky)_. The merge tool and the diff tool can be re-initialized using the commands `npm run toxdiff` and `npm run uassetdiff` respectively.
+The tools are being setup locally on the git repository. If a project using these tools is cloned, the tools need to be re-initialized. The tools can be re-initialized using the command `npm install` _(the same command than for Husky)_. The merge tool and the diff tool can be re-initialized using the commands `npm run toxdiff` and `npm run uassetdiff` respectively.
 
 > **Note** : Since npm version 12, you need to explicitly allow npm to download packages from GitHub. It can be done by adding the `--allow-git=all` flag to the npx command in your terminal or by adding an **".npmrc"** file to your project root.
 
