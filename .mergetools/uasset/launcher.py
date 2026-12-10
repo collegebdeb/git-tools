@@ -143,14 +143,21 @@ def handle_click(option, file_path):
     window.destroy()
     return
 
+def custom_button(btn):
+    btn.configure(fg="#fff", bg="#373737", border=0)
+    btn.pack(side="left", padx=10, expand=True, anchor="center")
 
 def tk_window(file_path):
 	global window
 	window.title("Unreal Git Diff Tool")
 	window.geometry("300x150")
+	window.configure(bg="#181818")
 
-	tk.Button(window, text="Accept Current (yours)", command=lambda: handle_click("ours", file_path)).pack(pady=10)
-	tk.Button(window, text="Accept Remote (theirs)", command=lambda: handle_click("theirs", file_path)).pack(pady=10)
+	current_btn = tk.Button(window, text="Accept Current (yours)", command=lambda: handle_click("ours", file_path))
+	incoming_btn = tk.Button(window, text="Accept Remote (theirs)", command=lambda: handle_click("theirs", file_path))
+
+	custom_button(current_btn)
+	custom_button(incoming_btn)
 
 	window.mainloop()
 
