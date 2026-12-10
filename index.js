@@ -72,7 +72,7 @@ const { merge_tools } = await prompts({
 
 if (merge_tools == undefined) cancelled();
 
-if (!templates.length !== 0) {
+if (templates.length !== 0) {
   // Installing Husky in the users project
   console.log('\n Installing dependencies...');
   try {
@@ -143,7 +143,7 @@ if (!templates.length !== 0) {
   }
 }
 
-if (!merge_tools.length !== 0) {
+if (merge_tools.length !== 0) {
   console.log('\n Setting up merge tools...');
 
   if (!isPythonInstalled()) {
